@@ -7,6 +7,7 @@ local ateFlower = false
 local correctCultist = math.random(1, 3) --random oikea kultisti
 
 local currentImage
+local frameTimer
 
 --Taulukko kaikille tarinan kohtauksille
 local acts = {
@@ -32,7 +33,7 @@ local acts = {
 
 	act2 = {
 		dialogue = {
-			{character = "Player", image = "pelaaja.png", text = "Where exactly will my workspace be?"},
+			{character = "Player", text = "Where exactly will my workspace be?"},
 			{character = "Sarah", image = "hahmo.png", text = "Where's your workspace? I doubt you'll be needing that hahah!"},
 			{character = "Sarah", image = "hahmo.png", text = "Oh don't look so concerned, everything's going to go just fine!"}
 		},
@@ -44,28 +45,31 @@ local acts = {
 		},
 
 		dialogue2 = { --Voi lisata dialogina selityksen kukasta alkuun
-			{character = "Player", image = "pelaaja.png", text = "Wha-at? Woah that is so beautiful"},
+			{character = "Player", text = "Wha-at? Woah that is so beautiful"},
 			{character = "Sarah", image = "hahmo.png", text = "This flower will awaken your sleeping skills. Will you eat it?"},
 		},
 
 		choices = {"Yes", "No"}
-	}
+	},
 
 	act3 = {
 		dialogue = {
 			{character = "Sarah", image = "hahmo.png", text = "Which cultist is the most important?"}
 		},
 
-		cultists = {"cultist1", "cultist2", "cultist3"}
-	}
+		cultists = {
+			normal = "cultist.png",
+			highlighted = "cultistHighlighted.png"
+		}
+	},
 
 	goodEnding = {
 		frames = {
 			{image = "juhlinta.png", changeTime = 5000}, 
 			{image = "valaistuminen.png", changeTime = 5000},
 			{image = "loppu.png", changeTime = 5000}
-		},
-	}
+		}
+	},
 
 	badEnding = {
 		frames = {
@@ -74,37 +78,72 @@ local acts = {
 			{image = "peittyy.png", changeTime = 5000},
 			{image = "kasvivaltaa.png", changeTime = 5000},
 			{image = "huonoloppu.png", changeTime = 5000}
-		},
+		}
 	}
 }
 
 --Funktiot
 
-local function clearScreen()
---varmistaa ettei naytolla ole mitaan
+local function clearScreen() --varmistaa ettei naytolla ole mitaan
+
+	if frameTimer then --Varmistaa etta timer poistetaan ennen uuden luomista
+		timer.cancel(frameTimer)
+		frameTimer = nil
+	end
+	
+		if currentImage then
+		currentImage:removeSelf()
+		currentImage = nil
+	end
+
 end
 
-local function transitionTo() --Handlaa transitiot (black screen)
+local function transitionTo(nextAct) --Handlaa transitiot (black screen)
 	
 	local fade = display.newRect( --Koko nayton peittava suorakulmio
 		display.contentCenterX,
 		display.contentCenterY,
-		display.contentWidth,
-		display.contentHeight
+		display.actualContentWidth,
+		display.actualContentHeight
 	)
 
 	fade:setFillColor(0, 0, 0) --Asettaa varin mustaksi
 	fade.alpha = 0 --Ensin nakymaton
 
-	--Tahan transition.to logiikka, jossa fade.alpha muutetaan 1 ja sitten taas 0 jonkun ajan kuluessa
+	transition.to(fade, {
+		time = 700, --Nakyvaksi 700ms aikana
+		alpha = 1,
+		onComplete = function()
+			clearScreen() --Tyhjenna naytto
+			nextAct() --Seuraava scene
+			fade:toFront() --Tuodaan nakyma paallimmaiseksi
 
+			transition.to(fade, {
+				time = 700, --Nakymattomaksi 700ms aikana
+				alpha = 0,
+				onComplete = function()
+					fade:removeSelf()
+				end
+			})
+		end
+	})
 end 
 
-local function showImage() --Nayttaa kuvan
+local function showImage(imageName) --Nayttaa kuvan
 
+	if currentImage then --Poistaa jo olemassa olevan kuvan
+		currentImage:removeSelf()
+		currentImage = nil
+	end
+	
 	currentImage = display.newImageRect(
-
+		imageName,
+		display.actualContentWidth,
+		display.actualContenHeight
 	)
+
+	currentImage.x = display.contentCenterX
+	currentImage.y = display.contentCenterY
 
 end
 
@@ -120,12 +159,8 @@ local function showChoices()
 --Nayttaa valinnat/vaihtoehdot
 end
 
-local function showContract() 
---nayttaa sopimuksen
-end
+local function showContract() --nayttaa sopimuksen
 
-local function drawSignature()
---Allekirjoita sopimus
-end
+	showImage("sopimus.png")
 
---Funktiokutsut
+end
