@@ -2,7 +2,7 @@ display.setStatusBar( display.HiddenStatusBar )
 
 -- Tästä alaspäin kaikki rivit ovat vain julkaisun testaamista varten.
 -- Poistakaa ne, kun aloitatte oman pelinne tekemisen.
-local teamName = "Ryhmän nimi"
+local teamName = "Compass"
 
 local message
 if system.getInfo( "environment" ) == "browser" then
