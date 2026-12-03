@@ -77,7 +77,7 @@ local acts = {
 			{image = "uhraus.png", changeTime = 5000},
 			{image = "peittyy.png", changeTime = 5000},
 			{image = "kasvivaltaa.png", changeTime = 5000},
-			{image = "huonoloppu.png", changeTime = 5000}
+			{image = "pahaloppu1.png", changeTime = 5000}
 		}
 	}
 }
