@@ -20,6 +20,7 @@ local startAct1, startAct2, startAct3, startEnding, chooseCultist
 local acts = {
     intro = {
         frames = {
+            {image = "../kuvat/aloitusruutu.png" , changeTime = 5000}
             {image = "../kuvat/kaytava.png", changeTime = 5000},
             {image = "../kuvat/kirjeputoaa.png", changeTime = 1000}
         }
