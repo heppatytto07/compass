@@ -310,48 +310,61 @@ local function showDialogue(dialogue, index, onComplete, showChoice)
 	end
 end
 
+-- Lataa ääniefekti
+local clickSound = audio.loadSound(
+    system.pathForFile("../aanet/allekirjoitus.mp3", system.ResourceDirectory)
+)
 -- Nayttaa sopimuksen
 local function showContract()
 
-    local contract = display.newImageRect( --Nayttaa kuvan scenen paalla
-		"../kuvat/kirje1.png",
-		500, --Vaihtakaa mittoja sopiviksi
-		600
-	)
-	
-	contract.x = display.contentCenterX
+    local contract = display.newImageRect(
+        "../kuvat/kirje1.png",
+        500,
+        600
+    )
+
+    contract.x = display.contentCenterX
     contract.y = display.contentCenterY
 
-	--Luo napin
-	local signButton = display.newRect(
-		display.contentCenterX,
-		display.contentCenterY + 200,
-		180,
-		60
-	)
+    -- Luo napin
+    local signButton = display.newRect(
+        display.contentCenterX,
+        display.contentCenterY + 200,
+        180,
+        60
+    )
 
-	signButton:setFillColor(0, 0, 0, 1)
-	--Listener
-	signButton:addEventListener("tap", function()
-		contract:removeSelf() --Poista nappi ja kuva
-		signButton:removeSelf()
+    signButton:setFillColor(0, 0, 0, 1)
 
-		local signedContract = display.newImageRect( --Allekirjoitettu kuva
-			"../kuvat/kirje2.png",
-			500, --Vaihtakaa mittoja sopiviksi
-			600
-		)
+    -- Listener
+    signButton:addEventListener("tap", function()
 
-		signedContract.x = display.contentCenterX
-    	signedContract.y = display.contentCenterY
+        -- Soittaa ääniefektin napin painalluksesta
+        audio.play(clickSound)
 
-		timer.performWithDelay(1500, function()
-			signedContract:removeSelf()
-			transitionTo(startAct1)
-		end)
-	end)
+        -- Poista nappi ja alkuperainen kuva
+        contract:removeSelf()
+        signButton:removeSelf()
+
+        -- Nayttaa allekirjoitetun sopimuksen
+        local signedContract = display.newImageRect(
+            "../kuvat/kirje2.png",
+            500,
+            600
+        )
+
+        signedContract.x = display.contentCenterX
+        signedContract.y = display.contentCenterY
+
+        -- Odottaa 1,5 sekuntia ennen siirtymista
+        timer.performWithDelay(1500, function()
+
+            signedContract:removeSelf()
+            transitionTo(startAct1)
+
+        end)
+    end)
 end
-
 --Nayttaa kirjeen kun ruutua painetaan
 local function showLetter()
 
