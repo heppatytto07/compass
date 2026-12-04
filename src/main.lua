@@ -312,9 +312,7 @@ local function showDialogue(dialogue, index, onComplete, showChoice)
 end
 
 -- Lataa ääniefekti
-local clickSound = audio.loadSound(
-    system.pathForFile("../aanet/allekirjoitus.mp3", system.ResourceDirectory)
-)
+local clickSound = audio.loadSound( "allekirjoitus.mp3" )
 -- Nayttaa sopimuksen
 local function showContract()
 
