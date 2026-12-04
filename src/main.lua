@@ -10,7 +10,10 @@ local correctCultist = math.random(1, 3)
 local currentImage
 local frameTimer
 
-local startAct1, startAct2, startAct3, startEnding, chooseCultist
+local showStartCreen, startIntro, startAct1, startAct2, startAct3, startEnding, chooseCultist
+
+-- Lataa aaniefektit
+local clickSound = audio.loadSound( "../aanet/allekirjoitus.mp3" )
 
 -- Taulukko kaikille tarinan kohtauksille
 --Vaihtakaa nimesta kuvat/ jalkeen tuleva osuus oikean kuvan nimeksi!
@@ -18,9 +21,13 @@ local startAct1, startAct2, startAct3, startEnding, chooseCultist
 --Jos dialogia tarvitsee muuttaa niin text = jalkeen tulevaa tekstia voi muokata vapaasti, character on puhujan nimi jos tarvitsee vaihtaa
 --Myos changeTime arvoa (eli kauanko kuva on naytolla) saa vaihtaa, nyt 5000 = 5 sekuntia
 local acts = {
+
+    startScreen = {
+        image = "../kuvat/aloitusruutu.png"
+    },
+
     intro = {
         frames = {
-            {image = "../kuvat/aloitusruutu.png" , changeTime = 5000},
             {image = "../kuvat/kaytava.png", changeTime = 5000},
             {image = "../kuvat/kirjeputoaa.png", changeTime = 1000}
         }
@@ -54,7 +61,8 @@ local acts = {
 
         dialogue2 = {
             {character = "Player", text = "Wha-at? Woah that is so beautiful"},
-            {character = "Sarah", image = "../kuvat/hahmo.png", text = "This flower will awaken your sleeping skills. Will you eat it?"}
+            {character = "Sarah", image = "../kuvat/hahmo.png", text = "I see you are perplexed. If you want to see like I see, you must eat it the gift of enlightenment."},
+            {character = "Sarah", image = "../kuvat/hahmo.png", text = "Eat flower?"}
         },
 
         choices = {"Yes", "No"}
@@ -62,7 +70,8 @@ local acts = {
 
     act3 = {
         dialogue = {
-            {character = "Sarah", image = "../kuvat/hahmo.png", text = "Which cultist is the most important?"}
+            {character = "Sarah", image = "../kuvat/hahmo.png", text = "I see you have made your stance clear. You must now proceed and show us what you see."},
+            {character = "Sarah", image = "../kuvat/hahmo.png", text = "Show me the most enlightened"}
         },
 
         cultists = {
@@ -75,7 +84,7 @@ local acts = {
         frames = {
             {image = "../kuvat/juhlinta.png", changeTime = 5000},
             {image = "../kuvat/valaistuminen.png", changeTime = 5000},
-            {image = "../kuvat/loppu.png", changeTime = 5000}
+            {image = "../kuvat/loppu.png", changeTime = 1000}
         }
     },
 
@@ -85,7 +94,7 @@ local acts = {
             {image = "../kuvat/uhraus.png", changeTime = 5000},
             {image = "../kuvat/peittyy.png", changeTime = 5000},
             {image = "../kuvat/kasvivaltaa.png", changeTime = 5000},
-            {image = "../kuvat/pahaloppu1.png", changeTime = 5000}
+            {image = "../kuvat/pahaloppu1.png", changeTime = 1000}
         }
     }
 }
@@ -196,7 +205,7 @@ local function playFrames(frames, index, onComplete)
 end
 
 -- Nayttaa valinnat
-local function showChoices(choices)
+local function showChoices(choices, box, name, text, portrait)
 
 	local chosen = false
 	
@@ -220,24 +229,34 @@ local function showChoices(choices)
 		chosen = true
 		choice1:removeSelf()
 		choice2:removeSelf()
+        box:removeSelf()
+        name:removeSelf()
+        text:removeSelf()
+        if portrait then 
+            portrait:removeSelf() 
+        end
 
 		ateFlower = true
 		score = score + 1
 
-		--Act3 starts here, for testing show ending now
-		transitionTo(startEnding)
+		transitionTo(startAct3)
 	end)
 
 	choice2:addEventListener("tap", function()
 		chosen = true
 		choice1:removeSelf()
 		choice2:removeSelf()
+        box:removeSelf()
+        name:removeSelf()
+        text:removeSelf()
+        if portrait then 
+            portrait:removeSelf() 
+        end
 
 		ateFlower = false
 		score = score - 1
 
-		--Act3 starts here, for testing show ending now
-		transitionTo(startEnding)
+		transitionTo(startAct3)
 	end)
 
 end
@@ -294,7 +313,7 @@ local function showDialogue(dialogue, index, onComplete, showChoice)
 	)
 
 	if showChoice and index == #dialogue then
-        showChoices(showChoice)
+        showChoices(showChoice, box, name, text, portrait)
     else
 		box:addEventListener("tap", function()
 			name:removeSelf()
@@ -311,8 +330,6 @@ local function showDialogue(dialogue, index, onComplete, showChoice)
 	end
 end
 
--- Lataa ääniefekti
-local clickSound = audio.loadSound( "allekirjoitus.mp3" )
 -- Nayttaa sopimuksen
 local function showContract()
 
@@ -338,7 +355,7 @@ local function showContract()
     -- Listener
     signButton:addEventListener("tap", function()
 
-        -- Soittaa ääniefektin napin painalluksesta
+        -- Soittaa aaniefektin napin painalluksesta
         audio.play(clickSound)
 
         -- Poista nappi ja alkuperainen kuva
@@ -381,6 +398,47 @@ local function showLetter()
 	end
 end
 
+local function showCultists()
+    local cultistImages = {}
+    local chosen = false
+
+    for i = 1, 3 do
+
+        local image = acts.act3.cultists.normal
+
+        if ateFlower and i == correctCultist then
+            image = acts.act3.cultists.highlighted
+        end
+
+        cultistImages[i] = display.newImageRect(
+            image,
+            180,
+            250
+        )
+
+        cultistImages[i].x = display.contentCenterX + (i - 2) * 220
+        cultistImages[i].y = display.contentCenterY
+
+        cultistImages[i]:addEventListener("tap", function()
+
+            if chosen then
+                return true
+            end
+
+            chosen = true
+
+            for j = 1, 3 do
+                cultistImages[j]:removeSelf()
+            end
+
+            chooseCultist(i)
+
+            return true
+        end)
+
+    end
+end
+
 -- Kultistin valinta
 function chooseCultist(selectedCultist)
 
@@ -396,12 +454,50 @@ function chooseCultist(selectedCultist)
 
     end
 
-	startEnding()
+	transitionTo(startEnding)
 
 end
 
+local function showMainMenuButton()
+     local button = display.newRect(
+        display.contentCenterX,
+        display.contentCenterY + 200,
+        180,
+        60
+    )
+
+    button:setFillColor(0, 0, 0, 1)
+    button:addEventListener("tap", function()
+        button:removeSelf()
+
+        score = 0
+        ateFlower = false
+        correctCultist = math.random(1, 3)
+
+        transitionTo(showStartScreen)
+    end)
+end
+
 --Tarina
-local function startIntro()
+
+function showStartScreen()
+    clearScreen()
+    showImage(acts.startScreen.image)
+
+    local startButton = display.newRect(
+        display.contentCenterX,
+        display.contentCenterY + 200,
+        180,
+        60
+    )
+
+    startButton:addEventListener("tap", function()
+        startButton:removeSelf()
+        transitionTo(startIntro)
+    end)
+end
+
+function startIntro()
 	clearScreen()
 	playFrames(acts.intro.frames, 1, function() 
 		showLetter()
@@ -427,22 +523,28 @@ function startAct2()
 end
 
 function startAct3()
-	--Tahan act 3 samalla tyylilla
+	showDialogue(acts.act3.dialogue, 1, function()
+        showCultists()
+    end)
 end
 
 --Loppukohtaus pisteiden perusteella
 function startEnding()
 	if score >= 1 then
 		transitionTo(function()
-			playFrames(acts.goodEnding.frames, 1)
+			playFrames(acts.goodEnding.frames, 1, function()
+                showMainMenuButton()
+            end)
 		end)
 	else
 		transitionTo(function()
-			playFrames(acts.badEnding.frames, 1)
+			playFrames(acts.badEnding.frames, 1, function()
+                showMainMenuButton()
+            end)
 		end)
 	end
 end
 
 --Aloittaa pelin
-startIntro()
+showStartScreen()
 
