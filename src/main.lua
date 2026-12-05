@@ -107,15 +107,22 @@ local acts = {
         }
     },
 
-    goodEnding = {
+     goodEnding = {
         frames = {
             {image = "../kuvat/juhlinta.png", changeTime = 5000},
             {image = "../kuvat/valaistuminen.png", changeTime = 5000},
             {image = "../kuvat/loppu.png", changeTime = 1000}
         },
+
         dialogue = {
-            {character = "Cultist", image = "../kuvat/juhlinta.png", text = "Rejoice! You have the gift of enlightenment!"},
-            {character = "Player", image = "../kuvat/valaistuminen.png", text = "This is amazing! I can feel my power growing! A HAHA"}
+            {
+                character = "Cultist",
+                text = "Rejoice! You have the gift of enlightenment!"
+            },
+            {
+                character = "Player",
+                text = "This is amazing! I can feel my power growing! A HAHA"
+            }
         }
     },
 
@@ -126,10 +133,24 @@ local acts = {
             {image = "../kuvat/peittyy.png", changeTime = 5000},
             {image = "../kuvat/kasvivaltaa.png", changeTime = 5000},
             {image = "../kuvat/pahaloppu1.png", changeTime = 1000}
+        },
+
+        dialogue = {
+            {
+                character = "Cultist",
+                text = "You have failed us. You are not worthy of the gift of enlightenment."
+            },
+            {
+                character = "Player",
+                text = "No, Wait! What are you doing? Oh God, make it stop!"
+            },
+            {
+                character = "Player",
+                text = "I-I can't move! It hurts. Please, h-help me..."
+            }
         }
     }
 }
-
 -- Funktiot
 
 -- Tyhjentaa nayton
@@ -334,8 +355,7 @@ end)
 end
 
 -- Nayttaa dialogin
-local function showDialogue(dialogue, index, onComplete, showChoice)
-    
+local function showDialogue(dialogue, index, onComplete, showChoice, hidePortrait)    
 	index = index or 1
 
 	if index > #dialogue then
@@ -365,8 +385,7 @@ local function showDialogue(dialogue, index, onComplete, showChoice)
 	--Hahmon kuvan naytto
 	local portrait
 
-	if dialogue[index].image then
-		portrait = display.newImageRect(
+if dialogue[index].image and not hidePortrait then		portrait = display.newImageRect(
 			dialogue[index].image,
 			120,
 			140
@@ -406,8 +425,7 @@ local function showDialogue(dialogue, index, onComplete, showChoice)
 
     else
 
-        showDialogue(dialogue, index + 1, onComplete, showChoice)
-    end
+showDialogue(dialogue, index + 1, onComplete, showChoice, hidePortrait)    end
 end)
 end
 end
@@ -652,7 +670,7 @@ end
 
 
 -- Loppukohtaus pisteiden perusteella
--- Loppukohtaus pisteiden perusteella
+
 function startEnding()
 
     -- Pysäytä kukkakohtauksen musiikki
@@ -662,7 +680,6 @@ function startEnding()
     if score >= 1 then
 
         -- HYVÄ LOPPU
-
         goodEndingChannel = audio.play(goodEndingMusic, {
             channel = 4,
             loops = -1
@@ -670,35 +687,37 @@ function startEnding()
 
         transitionTo(function()
 
-            -- Ensimmäinen kuva: juhlinta
+            -- Juhlinta-kuva
             showImage(acts.goodEnding.frames[1].image)
 
-            -- Cultistin dialogi ilman pientä kuvaa
             showDialogue(
                 {acts.goodEnding.dialogue[1]},
                 1,
                 function()
 
-                    -- Toinen kuva: valaistuminen
+                    -- Valaistuminen-kuva
                     showImage(acts.goodEnding.frames[2].image)
 
-                    -- Pelaajan dialogi ilman pientä kuvaa
                     showDialogue(
                         {acts.goodEnding.dialogue[2]},
                         1,
                         function()
 
-                            -- Viimeinen kuva
+                            -- Loppukuva
                             showImage(acts.goodEnding.frames[3].image)
 
                             timer.performWithDelay(1000, function()
                                 showMainMenuButton()
                             end)
 
-                        end
+                        end,
+                        nil,
+                        true
                     )
 
-                end
+                end,
+                nil,
+                true
             )
 
         end)
@@ -706,7 +725,6 @@ function startEnding()
     else
 
         -- HUONO LOPPU
-
         badEndingChannel = audio.play(badEndingMusic, {
             channel = 4,
             loops = -1
@@ -714,9 +732,53 @@ function startEnding()
 
         transitionTo(function()
 
-            playFrames(acts.badEnding.frames, 1, function()
-                showMainMenuButton()
-            end)
+            -- Kuva 1: suru
+            showImage(acts.badEnding.frames[1].image)
+
+            showDialogue(
+                {acts.badEnding.dialogue[1]},
+                1,
+                function()
+
+                    -- Kuva 2: uhraus
+                    showImage(acts.badEnding.frames[2].image)
+
+                    showDialogue(
+                        {acts.badEnding.dialogue[2]},
+                        1,
+                        function()
+-- Kuva 3: peittyy
+showImage(acts.badEnding.frames[3].image)
+
+-- Kuva 4: kasvivaltaa + "I can't move" -dialogi
+showImage(acts.badEnding.frames[4].image)
+
+showDialogue(
+    {acts.badEnding.dialogue[3]},
+    1,
+    function()
+
+        -- Viimeinen kuva
+        showImage(acts.badEnding.frames[5].image)
+
+        timer.performWithDelay(1000, function()
+            showMainMenuButton()
+        end)
+
+    end,
+    nil,
+    true
+)
+
+                        end,
+                        nil,
+                        true
+                    )
+
+                end,
+                nil,
+                true
+            )
 
         end)
 
@@ -725,4 +787,3 @@ end
 
 -- Aloittaa pelin
 showStartScreen()
-
