@@ -237,6 +237,11 @@ end
 if frames[index].image == "../kuvat/uhraus.png" then
     audio.play(clickSound4)
 end
+-- Soittaa kasvien äänen
+if frames[index].image == "../kuvat/kasvivaltaa.png" then
+    audio.play(clickSound4)     
+end
+
     -- Ajastetaan seuraavan kuvan nayttaminen
     frameTimer = timer.performWithDelay(
         frames[index].changeTime,
