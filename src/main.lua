@@ -303,7 +303,7 @@ ateFlower = true
 score = score + 1
 
 -- Kaynnista kukan syomisen musiikki
-flowerChannel = audio.play(flowerEatingMusic, {
+flowerChannel = audio.play(flowerMusic, {
     channel = 3,
     loops = -1
 })
@@ -650,42 +650,58 @@ function startAct3()
     end)
 end
 
+
 -- Loppukohtaus pisteiden perusteella
 function startEnding()
 
-    -- Pysäytä kaikki kukkakohtauksen musiikki kanavalta 3
+    -- Pysäytä kukkakohtauksen musiikki
     audio.stop(3)
     flowerChannel = nil
 
     if score >= 1 then
-        -- HYVÄ LOPPU
 
+        -- HYVÄ LOPPU
         goodEndingChannel = audio.play(goodEndingMusic, {
             channel = 4,
             loops = -1
         })
 
         transitionTo(function()
+
             playFrames(acts.goodEnding.frames, 1, function()
-                showMainMenuButton()
+
+                -- Näytetään hyvän lopun dialogi
+                showDialogue(acts.goodEnding.dialogue, 1, function()
+
+                    showMainMenuButton()
+
+                end)
+
             end)
+
         end)
 
     else
-        -- HUONO LOPPU
 
+        -- HUONO LOPPU
         badEndingChannel = audio.play(badEndingMusic, {
             channel = 4,
             loops = -1
         })
 
         transitionTo(function()
+
             playFrames(acts.badEnding.frames, 1, function()
+
                 showMainMenuButton()
+
             end)
+
         end)
+
     end
 end
+
 -- Aloittaa pelin
 showStartScreen()
 
