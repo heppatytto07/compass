@@ -747,28 +747,34 @@ function startEnding()
                         {acts.badEnding.dialogue[2]},
                         1,
                         function()
--- Kuva 3: peittyy
-showImage(acts.badEnding.frames[3].image)
 
--- Kuva 4: kasvivaltaa + "I can't move" -dialogi
-showImage(acts.badEnding.frames[4].image)
+                            -- Kuva 3: peittyy
+                            showImage(acts.badEnding.frames[3].image)
+audio.play(clickSound4)
+                            showDialogue(
+                                {acts.badEnding.dialogue[3]},
+                                1,
+                                function()
 
-showDialogue(
-    {acts.badEnding.dialogue[3]},
-    1,
-    function()
+                                    -- Kuva 4: kasvivaltaa
+                                    showImage(acts.badEnding.frames[4].image)
+                                    audio.play(clickSound5)
 
-        -- Viimeinen kuva
-        showImage(acts.badEnding.frames[5].image)
+                                    timer.performWithDelay(5000, function()
 
-        timer.performWithDelay(1000, function()
-            showMainMenuButton()
-        end)
+                                        -- Viimeinen kuva
+                                        showImage(acts.badEnding.frames[5].image)
 
-    end,
-    nil,
-    true
-)
+                                        timer.performWithDelay(1000, function()
+                                            showMainMenuButton()
+                                        end)
+
+                                    end)
+
+                                end,
+                                nil,
+                                true
+                            )
 
                         end,
                         nil,
