@@ -654,7 +654,6 @@ end
 -- Loppukohtaus pisteiden perusteella
 function startEnding()
 
-    -- Pysäytä kukkakohtauksen musiikki
     audio.stop(3)
     flowerChannel = nil
 
@@ -668,12 +667,22 @@ function startEnding()
 
         transitionTo(function()
 
-            playFrames(acts.goodEnding.frames, 1, function()
+            -- Ensimmäinen kuva ja dialogi
+            showImage(acts.goodEnding.frames[1].image)
 
-                -- Näytetään hyvän lopun dialogi
-                showDialogue(acts.goodEnding.dialogue, 1, function()
+            showDialogue({acts.goodEnding.dialogue[1]}, 1, function()
 
-                    showMainMenuButton()
+                -- Toinen kuva ja dialogi
+                showImage(acts.goodEnding.frames[2].image)
+
+                showDialogue({acts.goodEnding.dialogue[2]}, 1, function()
+
+                    -- Näytetään viimeinen kuva
+                    showImage(acts.goodEnding.frames[3].image)
+
+                    timer.performWithDelay(1000, function()
+                        showMainMenuButton()
+                    end)
 
                 end)
 
@@ -692,9 +701,7 @@ function startEnding()
         transitionTo(function()
 
             playFrames(acts.badEnding.frames, 1, function()
-
                 showMainMenuButton()
-
             end)
 
         end)
