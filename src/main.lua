@@ -112,6 +112,10 @@ local acts = {
             {image = "../kuvat/juhlinta.png", changeTime = 5000},
             {image = "../kuvat/valaistuminen.png", changeTime = 5000},
             {image = "../kuvat/loppu.png", changeTime = 1000}
+        },
+        dialogue = {
+            {character = "Cultist", image = "../kuvat/juhlinta.png", text = "Rejoice! You have the gift of enlightenment!"},
+            {character = "Player", image = "../kuvat/valaistuminen.png", text = "This is amazing! I can feel my power growing! A HAHA"}
         }
     },
 
