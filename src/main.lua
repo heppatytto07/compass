@@ -19,6 +19,15 @@ local clickSound2 = audio.loadSound( "../aanet/kirje.mp3" )
 -- Lataa aloitusruudun taustamusiikki
 local menuMusic = audio.loadStream("../aanet/aloitusruutu.mp3")
 local menuMusicChannel
+
+-- Musiikki kohtauksesta työpaikka kohtaukseen Sara
+local backgroundMusic = audio.loadStream("../aanet/voiharminpaikka.mp3")
+local backgroundChannel
+
+-- Musiikki kukkakohtaukseen
+local flowerMusic = audio.loadStream("../aanet/toisa.mp3")
+local flowerChannel
+
 -- Taulukko kaikille tarinan kohtauksille
 --Vaihtakaa nimesta kuvat/ jalkeen tuleva osuus oikean kuvan nimeksi!
 --Ja varmistakaa etta kuvat on kuvat kansiossa!
@@ -197,6 +206,13 @@ local function playFrames(frames, index, onComplete)
 
     -- Naytetaan nykyinen kuva
     showImage(frames[index].image)
+    -- Kaynnista kukkakohtauksen musiikki pimeys-kuvassa
+if frames[index].image == "../kuvat/pimeys.png" then
+    flowerChannel = audio.play(flowerMusic, {
+        channel = 3,
+        loops = -1
+    })
+end
 -- Soittaa kirjeen putoamisäänen
 if frames[index].image == "../kuvat/kirjeputoaa.png" then
     audio.play(clickSound2)
@@ -235,6 +251,13 @@ local function showChoices(choices, box, name, text, portrait)
 	)
 
 	choice1:addEventListener("tap", function()
+        -- Pysayta kukkakohtauksen musiikki
+    if flowerChannel then
+        audio.stop(flowerChannel)
+        flowerChannel = nil
+    end
+
+    chosen = true
 		chosen = true
 		choice1:removeSelf()
 		choice2:removeSelf()
@@ -252,6 +275,13 @@ local function showChoices(choices, box, name, text, portrait)
 	end)
 
 	choice2:addEventListener("tap", function()
+         -- Pysayta kukkakohtauksen musiikki
+    if flowerChannel then
+        audio.stop(flowerChannel)
+        flowerChannel = nil
+    end
+
+    chosen = true
 		chosen = true
 		choice1:removeSelf()
 		choice2:removeSelf()
@@ -528,21 +558,34 @@ function startIntro()
 end
 
 function startAct1()
-	clearScreen()
-	playFrames(acts.act1.frames, 1, function()
-		showDialogue(acts.act1.dialogue, 1, function()
-		transitionTo(startAct2)
-		end)
-	end)
+    clearScreen()
+
+    -- Kaynnista taustamusiikki
+    backgroundChannel = audio.play(backgroundMusic, {
+        channel = 2,
+        loops = -1
+    })
+
+    playFrames(acts.act1.frames, 1, function()
+        showDialogue(acts.act1.dialogue, 1, function()
+
+            -- Pysayta musiikki kaikkien dialogien jalkeen
+            if backgroundChannel then
+                audio.stop(backgroundChannel)
+                backgroundChannel = nil
+            end
+
+            transitionTo(startAct2)
+        end)
+    end)
 end
 
 function startAct2()
-	clearScreen()
-	showDialogue(acts.act2.dialogue, 1, function()
-		playFrames(acts.act2.frames, 1, function()
-			showDialogue(acts.act2.dialogue2, 1, nil, acts.act2.choices)
-		end)
-	end)
+    showDialogue(acts.act2.dialogue, 1, function()
+        playFrames(acts.act2.frames, 1, function()
+            showDialogue(acts.act2.dialogue2, 1, nil, acts.act2.choices)
+        end)
+    end)
 end
 
 function startAct3()
