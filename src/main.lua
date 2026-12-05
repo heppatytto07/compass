@@ -16,6 +16,9 @@ local showStartCreen, startIntro, startAct1, startAct2, startAct3, startEnding, 
 local clickSound = audio.loadSound( "../aanet/allekirjoitus.mp3" )
 local clickSound2 = audio.loadSound( "../aanet/kirje.mp3" )
 
+-- Lataa aloitusruudun taustamusiikki
+local menuMusic = audio.loadStream("../aanet/aloitusruutu.mp3")
+local menuMusicChannel
 -- Taulukko kaikille tarinan kohtauksille
 --Vaihtakaa nimesta kuvat/ jalkeen tuleva osuus oikean kuvan nimeksi!
 --Ja varmistakaa etta kuvat on kuvat kansiossa!
@@ -485,10 +488,17 @@ local function showMainMenuButton()
 end
 
 --Tarina
-
 function showStartScreen()
     clearScreen()
     showImage(acts.startScreen.image)
+
+    -- Kaynnista taustamusiikki
+    if not menuMusicChannel then
+        menuMusicChannel = audio.play(menuMusic, {
+            channel = 1,
+            loops = -1
+        })
+    end
 
     local startButton = display.newRect(
         display.contentCenterX,
@@ -499,6 +509,13 @@ function showStartScreen()
 
     startButton:addEventListener("tap", function()
         startButton:removeSelf()
+
+        -- Pysayta aloitusruudun musiikki
+        if menuMusicChannel then
+            audio.stop(menuMusicChannel)
+            menuMusicChannel = nil
+        end
+
         transitionTo(startIntro)
     end)
 end
