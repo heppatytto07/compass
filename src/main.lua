@@ -333,6 +333,10 @@ local function showChoices(choices, box, name, text, portrait)
 	choice1:addEventListener("tap", function()
         -- Pysayta kukkakohtauksen musiikki
 
+        if chosen then
+            return true
+        end
+
 		chosen = true
 		choice1:removeSelf()
 		choice2:removeSelf()
@@ -343,35 +347,39 @@ local function showChoices(choices, box, name, text, portrait)
             portrait:removeSelf() 
         end
 
-ateFlower = true
-score = score + 1
+    ateFlower = true
+    score = score + 1
 
--- Kaynnista kukan syomisen musiikki
-flowerChannel = audio.play(flowerMusic, {
-    channel = 3,
-    loops = -1
-})
+    -- Kaynnista kukan syomisen musiikki
+    flowerChannel = audio.play(flowerMusic, {
+        channel = 3,
+        loops = -1
+    })
 
-transitionTo(startAct3)
-end)
-	choice2:addEventListener("tap", function()
-         -- Pysayta kukkakohtauksen musiikki
- 
-		chosen = true
-		choice1:removeSelf()
-		choice2:removeSelf()
-        box:removeSelf()
-        name:removeSelf()
-        text:removeSelf()
-        if portrait then 
-            portrait:removeSelf() 
-        end
+    transitionTo(startAct3)
+    end)
+        choice2:addEventListener("tap", function()
+            -- Pysayta kukkakohtauksen musiikki
+            
+            if chosen then
+                return true
+            end
 
-		ateFlower = false
-		score = score - 1
+            chosen = true
+            choice1:removeSelf()
+            choice2:removeSelf()
+            box:removeSelf()
+            name:removeSelf()
+            text:removeSelf()
+            if portrait then 
+                portrait:removeSelf() 
+            end
 
-		transitionTo(startAct3)
-	end)
+            ateFlower = false
+            score = score - 1
+
+            transitionTo(startAct3)
+        end)
 
 end
 
