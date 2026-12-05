@@ -17,6 +17,7 @@ local clickSound = audio.loadSound( "../aanet/allekirjoitus.mp3" )
 local clickSound2 = audio.loadSound( "../aanet/kirje.mp3" )
 local clickSound3 = audio.loadSound( "../aanet/ovenavaus.mp3" )
 local clickSound4 = audio.loadSound( "../aanet/kasvit.mp3" )
+local clickSound5 = audio.loadSound( "../aanet/huuto.mp3" )
 
 -- Lataa aloitusruudun taustamusiikki
 local menuMusic = audio.loadStream("../aanet/aloitusruutu.mp3")
@@ -242,6 +243,10 @@ if frames[index].image == "../kuvat/peittyy.png" then
     audio.play(clickSound4)     
 end
 
+-- Soittaa huudon äänen
+if frames[index].image == "../kuvat/kasvivaltaa.png" then       
+    audio.play(clickSound5)     
+end
     -- Ajastetaan seuraavan kuvan nayttaminen
     frameTimer = timer.performWithDelay(
         frames[index].changeTime,
