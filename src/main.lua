@@ -232,7 +232,7 @@ end
 -- Soittaa oven avaamisen äänen
 if frames[index].image == "../kuvat/npcavaa.png" then
     audio.play(clickSound3)
-
+end
 -- Soittaa kasvien äänen
 if frames[index].image == "../kuvat/uhraus.png" then
     audio.play(clickSound4)
