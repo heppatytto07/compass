@@ -28,6 +28,15 @@ local backgroundChannel
 local flowerMusic = audio.loadStream("../aanet/toisa.mp3")
 local flowerChannel
 
+-- Musiikki hyvään loppuun
+local flowerEatingMusic = audio.loadStream("../aanet/askensio.mp3")
+local flowerEatingChannel
+
+--Musiikki pahaan loppuun
+local badEndingMusic = audio.loadStream("../aanet/pahaloppu.mp3")
+local badEndingChannel
+
+
 -- Taulukko kaikille tarinan kohtauksille
 --Vaihtakaa nimesta kuvat/ jalkeen tuleva osuus oikean kuvan nimeksi!
 --Ja varmistakaa etta kuvat on kuvat kansiossa!
@@ -268,12 +277,17 @@ local function showChoices(choices, box, name, text, portrait)
             portrait:removeSelf() 
         end
 
-		ateFlower = true
-		score = score + 1
+ateFlower = true
+score = score + 1
 
-		transitionTo(startAct3)
-	end)
+-- Kaynnista kukan syomisen musiikki
+flowerChannel = audio.play(flowerEatingMusic, {
+    channel = 3,
+    loops = -1
+})
 
+transitionTo(startAct3)
+end)
 	choice2:addEventListener("tap", function()
          -- Pysayta kukkakohtauksen musiikki
     if flowerChannel then
@@ -603,23 +617,48 @@ function startAct3()
     end)
 end
 
---Loppukohtaus pisteiden perusteella
+-- Loppukohtaus pisteiden perusteella
 function startEnding()
-	if score >= 1 then
-		transitionTo(function()
-			playFrames(acts.goodEnding.frames, 1, function()
-                showMainMenuButton()
-            end)
-		end)
-	else
-		transitionTo(function()
-			playFrames(acts.badEnding.frames, 1, function()
-                showMainMenuButton()
-            end)
-		end)
-	end
-end
+    if score >= 1 then
+        -- Hyva loppu
+        transitionTo(function()
+            playFrames(acts.goodEnding.frames, 1, function()
 
+                if flowerChannel then
+                    audio.stop(flowerChannel)
+                    flowerChannel = nil
+                end
+
+                showMainMenuButton()
+            end)
+        end)
+
+    else
+        -- Huono loppu
+        if flowerChannel then
+            audio.stop(flowerChannel)
+            flowerChannel = nil
+        end
+
+        -- Soita huonon lopun musiikki
+        badEndingChannel = audio.play(badEndingMusic, {
+            channel = 4,
+            loops = -1
+        })
+
+        transitionTo(function()
+            playFrames(acts.badEnding.frames, 1, function()
+
+                if badEndingChannel then
+                    audio.stop(badEndingChannel)
+                    badEndingChannel = nil
+                end
+
+                showMainMenuButton()
+            end)
+        end)
+    end
+end
 --Aloittaa pelin
 showStartScreen()
 
