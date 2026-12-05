@@ -540,12 +540,27 @@ local function showMainMenuButton()
     end)
 end
 
---Tarina
+
+
+-- Tarina
 function showStartScreen()
     clearScreen()
+
+    -- Pysäytä hyvän lopun musiikki
+    if goodEndingChannel then
+        audio.stop(goodEndingChannel)
+        goodEndingChannel = nil
+    end
+
+    -- Pysäytä huonon lopun musiikki
+    if badEndingChannel then
+        audio.stop(badEndingChannel)
+        badEndingChannel = nil
+    end
+
     showImage(acts.startScreen.image)
 
-    -- Kaynnista taustamusiikki
+    -- Käynnistä taustamusiikki
     if not menuMusicChannel then
         menuMusicChannel = audio.play(menuMusic, {
             channel = 1,
@@ -563,7 +578,7 @@ function showStartScreen()
     startButton:addEventListener("tap", function()
         startButton:removeSelf()
 
-        -- Pysayta aloitusruudun musiikki
+        -- Pysäytä aloitusruudun musiikki
         if menuMusicChannel then
             audio.stop(menuMusicChannel)
             menuMusicChannel = nil
@@ -572,6 +587,7 @@ function showStartScreen()
         transitionTo(startIntro)
     end)
 end
+
 
 function startIntro()
 	clearScreen()
@@ -619,28 +635,32 @@ end
 
 -- Loppukohtaus pisteiden perusteella
 function startEnding()
+
+    -- Pysäytä kukkamusiikki
+    if flowerChannel then
+        audio.stop(flowerChannel)
+        flowerChannel = nil
+    end
+
     if score >= 1 then
-        -- Hyva loppu
+        -- HYVÄ LOPPU
+
+        goodEndingChannel = audio.play(goodEndingMusic, {
+            channel = 4,
+            loops = -1
+        })
+
         transitionTo(function()
             playFrames(acts.goodEnding.frames, 1, function()
 
-                if flowerChannel then
-                    audio.stop(flowerChannel)
-                    flowerChannel = nil
-                end
-
+                -- Musiikki jatkuu viimeisen kuvan aikana
                 showMainMenuButton()
             end)
         end)
 
     else
-        -- Huono loppu
-        if flowerChannel then
-            audio.stop(flowerChannel)
-            flowerChannel = nil
-        end
+        -- HUONO LOPPU
 
-        -- Soita huonon lopun musiikki
         badEndingChannel = audio.play(badEndingMusic, {
             channel = 4,
             loops = -1
@@ -649,16 +669,14 @@ function startEnding()
         transitionTo(function()
             playFrames(acts.badEnding.frames, 1, function()
 
-                if badEndingChannel then
-                    audio.stop(badEndingChannel)
-                    badEndingChannel = nil
-                end
-
+                -- Musiikki jatkuu viimeisen kuvan aikana
                 showMainMenuButton()
             end)
         end)
     end
 end
---Aloittaa pelin
+
+
+-- Aloittaa pelin
 showStartScreen()
 
