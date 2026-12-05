@@ -354,21 +354,30 @@ local function showDialogue(dialogue, index, onComplete, showChoice)
 	if showChoice and index == #dialogue then
         showChoices(showChoice, box, name, text, portrait)
     else
-		box:addEventListener("tap", function()
-			name:removeSelf()
-			text:removeSelf()
+	box:addEventListener("tap", function()
 
-			if portrait then
-				portrait:removeSelf()
-			end
+    name:removeSelf()
+    text:removeSelf()
 
-			box:removeSelf()
+    if portrait then
+        portrait:removeSelf()
+    end
 
-			showDialogue(dialogue, index + 1, onComplete, showChoice)
-		end)
-	end
+    box:removeSelf()
+
+    if index == #dialogue then
+
+        if onComplete then
+            onComplete()
+        end
+
+    else
+
+        showDialogue(dialogue, index + 1, onComplete, showChoice)
+    end
+end)
 end
-
+end
 -- Nayttaa sopimuksen
 local function showContract()
 
@@ -569,7 +578,7 @@ function startAct1()
     playFrames(acts.act1.frames, 1, function()
         showDialogue(acts.act1.dialogue, 1, function()
 
-            -- Pysayta musiikki kaikkien dialogien jalkeen
+            -- Musiikki pysahtyy vasta dialogien jalkeen
             if backgroundChannel then
                 audio.stop(backgroundChannel)
                 backgroundChannel = nil
