@@ -652,14 +652,17 @@ end
 
 
 -- Loppukohtaus pisteiden perusteella
+-- Loppukohtaus pisteiden perusteella
 function startEnding()
 
+    -- Pysäytä kukkakohtauksen musiikki
     audio.stop(3)
     flowerChannel = nil
 
     if score >= 1 then
 
         -- HYVÄ LOPPU
+
         goodEndingChannel = audio.play(goodEndingMusic, {
             channel = 4,
             loops = -1
@@ -667,32 +670,43 @@ function startEnding()
 
         transitionTo(function()
 
-            -- Ensimmäinen kuva ja dialogi
+            -- Ensimmäinen kuva: juhlinta
             showImage(acts.goodEnding.frames[1].image)
 
-            showDialogue({acts.goodEnding.dialogue[1]}, 1, function()
+            -- Cultistin dialogi ilman pientä kuvaa
+            showDialogue(
+                {acts.goodEnding.dialogue[1]},
+                1,
+                function()
 
-                -- Toinen kuva ja dialogi
-                showImage(acts.goodEnding.frames[2].image)
+                    -- Toinen kuva: valaistuminen
+                    showImage(acts.goodEnding.frames[2].image)
 
-                showDialogue({acts.goodEnding.dialogue[2]}, 1, function()
+                    -- Pelaajan dialogi ilman pientä kuvaa
+                    showDialogue(
+                        {acts.goodEnding.dialogue[2]},
+                        1,
+                        function()
 
-                    -- Näytetään viimeinen kuva
-                    showImage(acts.goodEnding.frames[3].image)
+                            -- Viimeinen kuva
+                            showImage(acts.goodEnding.frames[3].image)
 
-                    timer.performWithDelay(1000, function()
-                        showMainMenuButton()
-                    end)
+                            timer.performWithDelay(1000, function()
+                                showMainMenuButton()
+                            end)
 
-                end)
+                        end
+                    )
 
-            end)
+                end
+            )
 
         end)
 
     else
 
         -- HUONO LOPPU
+
         badEndingChannel = audio.play(badEndingMusic, {
             channel = 4,
             loops = -1
