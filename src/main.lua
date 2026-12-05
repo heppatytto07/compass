@@ -16,6 +16,7 @@ local showStartCreen, startIntro, startAct1, startAct2, startAct3, startEnding, 
 local clickSound = audio.loadSound( "../aanet/allekirjoitus.mp3" )
 local clickSound2 = audio.loadSound( "../aanet/kirje.mp3" )
 local clickSound3 = audio.loadSound( "../aanet/ovenavaus.mp3" )
+local clickSound4 = audio.loadSound( "../aanet/kasvit.mp3" )
 
 -- Lataa aloitusruudun taustamusiikki
 local menuMusic = audio.loadStream("../aanet/aloitusruutu.mp3")
@@ -231,6 +232,10 @@ end
 -- Soittaa oven avaamisen äänen
 if frames[index].image == "../kuvat/npcavaa.png" then
     audio.play(clickSound3)
+
+-- Soittaa kasvien äänen
+if frames[index].image == "../kuvat/uhraus.png" then
+    audio.play(clickSound4)
 end
     -- Ajastetaan seuraavan kuvan nayttaminen
     frameTimer = timer.performWithDelay(
