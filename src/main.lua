@@ -37,6 +37,8 @@ local acts = {
     act1 = {
         frames = {
             {image = "../kuvat/tyopaikka.png", changeTime = 5000},
+            {image = "../kuvat/ovi1.png", changeTime = 5000},
+            {image = "../kuvat/npcavaa.png", changeTime = 5000},
             {image = "../kuvat/npctervehtii.png", changeTime = 5000}
         },
 
