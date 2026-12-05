@@ -628,11 +628,9 @@ end
 -- Loppukohtaus pisteiden perusteella
 function startEnding()
 
-    -- Pysäytä kukansyömisen musiikki kultistin valinnan jälkeen
-    if flowerChannel then
-        audio.stop(flowerChannel)
-        flowerChannel = nil
-    end
+    -- Pysäytä kaikki kukkakohtauksen musiikki kanavalta 3
+    audio.stop(3)
+    flowerChannel = nil
 
     if score >= 1 then
         -- HYVÄ LOPPU
@@ -663,7 +661,6 @@ function startEnding()
         end)
     end
 end
-
 -- Aloittaa pelin
 showStartScreen()
 
