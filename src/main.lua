@@ -10,7 +10,7 @@ local correctCultist = math.random(1, 3)
 local currentImage
 local frameTimer
 
-local showStartCreen, startIntro, startAct1, startAct2, startAct3, startEnding, chooseCultist
+local showStartScreen, startIntro, startAct1, startAct2, startAct3, startEnding, chooseCultist
 
 -- Lataa aaniefektit
 local clickSound = audio.loadSound( "../aanet/allekirjoitus.mp3" )
@@ -39,12 +39,19 @@ local goodEndingChannel
 local badEndingMusic = audio.loadStream("../aanet/pahaloppu.mp3")
 local badEndingChannel
 
+-- Musta tausta, joka nakyy jos kuvaa ei ole
+local blackBackground = display.newRect(
+    display.contentCenterX,
+    display.contentCenterY,
+    display.actualContentWidth,
+    display.actualContentHeight
+)
+
+blackBackground:setFillColor(0, 0, 0)
+blackBackground:toBack()
+
 
 -- Taulukko kaikille tarinan kohtauksille
---Vaihtakaa nimesta kuvat/ jalkeen tuleva osuus oikean kuvan nimeksi!
---Ja varmistakaa etta kuvat on kuvat kansiossa!
---Jos dialogia tarvitsee muuttaa niin text = jalkeen tulevaa tekstia voi muokata vapaasti, character on puhujan nimi jos tarvitsee vaihtaa
---Myos changeTime arvoa (eli kauanko kuva on naytolla) saa vaihtaa, nyt 5000 = 5 sekuntia
 local acts = {
 
     startScreen = {
@@ -55,6 +62,12 @@ local acts = {
         frames = {
             {image = "../kuvat/kaytava.png", changeTime = 5000},
             {image = "../kuvat/kirjeputoaa.png", changeTime = 1000}
+        },
+
+        dialogue = {
+            {character = "Player", text = "Man, job hunting is soul crushing. I wish somebody would have faith in me. Anybody!"},
+            {character = "Player", text = "Oh, what's this?"},
+            {character = "Player", text = "A contract!? Finally, this is my chance!"}
         }
     },
 
@@ -64,6 +77,10 @@ local acts = {
             {image = "../kuvat/ovi1.png", changeTime = 5000},
             {image = "../kuvat/npcavaa.png", changeTime = 5000},
             {image = "../kuvat/npctervehtii.png", changeTime = 5000}
+        },
+
+        dialogue2 = {
+            {character = "Player", text = "This should be it. Looks a bit sketchy, though.. Maybe I'm in the wrong place?"},
         },
 
         dialogue = {
@@ -87,8 +104,14 @@ local acts = {
         },
 
         dialogue2 = {
+            {character = "Sarah", image = "../kuvat/hahmo.png", text = "Behold."},
             {character = "Player", text = "Wha-at? Woah that is so beautiful"},
-            {character = "Sarah", image = "../kuvat/hahmo.png", text = "I see you are perplexed. If you want to see like I see, you must eat it the gift of enlightenment."},
+            {character = "Player", text = "But I don't understand.. What about the job?"},
+            {character = "Sarah", image = "../kuvat/hahmo.png", text = "I can see that you are perplexed. We offer you a gift much greater than employment. We offer you ENLIGHTENMENT."}
+        },
+
+        dialogue3 = {
+            {character = "Sarah", image = "../kuvat/hahmo.png", text = "If you want to see like I see, you must consume the gift of enlightenment."},
             {character = "Sarah", image = "../kuvat/hahmo.png", text = "Eat flower?"}
         },
 
@@ -139,6 +162,10 @@ local acts = {
             {
                 character = "Cultist",
                 text = "You have failed us. You are not worthy of the gift of enlightenment."
+            },
+            {
+                character = "Cultist",
+                text = "No matter. We have another use for you."
             },
             {
                 character = "Player",
@@ -244,34 +271,34 @@ local function playFrames(frames, index, onComplete)
     -- Naytetaan nykyinen kuva
     showImage(frames[index].image)
     -- Kaynnista kukkakohtauksen musiikki pimeys-kuvassa
-if frames[index].image == "../kuvat/pimeys.png" then
-    flowerChannel = audio.play(flowerMusic, {
-        channel = 3,
-        loops = -1
-    })
-end
--- Soittaa kirjeen putoamisäänen
-if frames[index].image == "../kuvat/kirjeputoaa.png" then
-    audio.play(clickSound2)
-end
+    if frames[index].image == "../kuvat/pimeys.png" then
+        flowerChannel = audio.play(flowerMusic, {
+            channel = 3,
+            loops = -1
+        })
+    end
+    -- Soittaa kirjeen putoamisäänen
+    if frames[index].image == "../kuvat/kirjeputoaa.png" then
+        audio.play(clickSound2)
+    end
 
--- Soittaa oven avaamisen äänen
-if frames[index].image == "../kuvat/npcavaa.png" then
-    audio.play(clickSound3)
-end
--- Soittaa kasvien äänen
-if frames[index].image == "../kuvat/uhraus.png" then
-    audio.play(clickSound4)
-end
--- Soittaa kasvien äänen
-if frames[index].image == "../kuvat/peittyy.png" then
-    audio.play(clickSound4)     
-end
+    -- Soittaa oven avaamisen äänen
+    if frames[index].image == "../kuvat/npcavaa.png" then
+        audio.play(clickSound3)
+    end
+    -- Soittaa kasvien äänen
+    if frames[index].image == "../kuvat/uhraus.png" then
+        audio.play(clickSound4)
+    end
+    -- Soittaa kasvien äänen
+    if frames[index].image == "../kuvat/peittyy.png" then
+        audio.play(clickSound4)     
+    end
 
--- Soittaa huudon äänen
-if frames[index].image == "../kuvat/kasvivaltaa.png" then       
-    audio.play(clickSound5)     
-end
+    -- Soittaa huudon äänen
+    if frames[index].image == "../kuvat/kasvivaltaa.png" then       
+        audio.play(clickSound5)     
+    end
     -- Ajastetaan seuraavan kuvan nayttaminen
     frameTimer = timer.performWithDelay(
         frames[index].changeTime,
@@ -279,9 +306,7 @@ end
         function()
             frameTimer = nil
             playFrames(frames, index + 1, onComplete)
-        end
-    )
-
+        end)
 end
 
 -- Nayttaa valinnat
@@ -291,7 +316,7 @@ local function showChoices(choices, box, name, text, portrait)
 	
 	local choice1 = display.newText(
 		choices[1],
-		display.contentCenterX - 100,
+		display.contentCenterX - 50,
 		display.contentHeight - 55,
 		native.systemFontBold,
 		28
@@ -299,7 +324,7 @@ local function showChoices(choices, box, name, text, portrait)
 
 	local choice2 = display.newText(
 		choices[2],
-		display.contentCenterX + 100,
+		display.contentCenterX + 125,
 		display.contentHeight - 55,
 		native.systemFontBold,
 		28
@@ -308,8 +333,6 @@ local function showChoices(choices, box, name, text, portrait)
 	choice1:addEventListener("tap", function()
         -- Pysayta kukkakohtauksen musiikki
 
-
-    chosen = true
 		chosen = true
 		choice1:removeSelf()
 		choice2:removeSelf()
@@ -334,8 +357,6 @@ end)
 	choice2:addEventListener("tap", function()
          -- Pysayta kukkakohtauksen musiikki
  
-
-    chosen = true
 		chosen = true
 		choice1:removeSelf()
 		choice2:removeSelf()
@@ -355,7 +376,7 @@ end)
 end
 
 -- Nayttaa dialogin
-local function showDialogue(dialogue, index, onComplete, showChoice, hidePortrait)    
+local function showDialogue(dialogue, index, onComplete, showChoice)    
 	index = index or 1
 
 	if index > #dialogue then
@@ -376,7 +397,7 @@ local function showDialogue(dialogue, index, onComplete, showChoice, hidePortrai
 
 	local name = display.newText(
 		dialogue[index].character,
-		display.contentCenterX - 150,
+		display.contentCenterX - 300,
 		display.contentHeight - 190,
 		native.systemFontBold,
 		22
@@ -385,49 +406,52 @@ local function showDialogue(dialogue, index, onComplete, showChoice, hidePortrai
 	--Hahmon kuvan naytto
 	local portrait
 
-if dialogue[index].image and not hidePortrait then		portrait = display.newImageRect(
-			dialogue[index].image,
-			120,
-			140
-		)
+    if dialogue[index].image then		
+        portrait = display.newImageRect(
+                dialogue[index].image,
+                120,
+                140
+            )
 
-		portrait.x = display.contentCenterX - 230
-		portrait.y = display.contentHeight - 125
-	end
+        portrait.x = display.contentCenterX - 300
+        portrait.y = display.contentHeight - 100
+    end
 
-	local text = display.newText(
-		dialogue[index].text,
-		display.contentCenterX + 50,
-		display.contentHeight - 100,
-		native.systemFont,
-		22
-	)
+	local text = display.newText({
+		text = dialogue[index].text,
+        x = display.contentCenterX + 50,
+        y = display.contentHeight - 100,
+        width = display.contentWidth - 500,
+        font = native.systemFont,
+        fontSize = 22,
+        align = "center"
+	})
 
 	if showChoice and index == #dialogue then
         showChoices(showChoice, box, name, text, portrait)
     else
-	box:addEventListener("tap", function()
+        box:addEventListener("tap", function()
 
-    name:removeSelf()
-    text:removeSelf()
+        name:removeSelf()
+        text:removeSelf()
 
-    if portrait then
-        portrait:removeSelf()
-    end
-
-    box:removeSelf()
-
-    if index == #dialogue then
-
-        if onComplete then
-            onComplete()
+        if portrait then
+            portrait:removeSelf()
         end
 
-    else
+        box:removeSelf()
 
-showDialogue(dialogue, index + 1, onComplete, showChoice, hidePortrait)    end
-end)
-end
+        if index == #dialogue then
+
+            if onComplete then
+                onComplete()
+            end
+
+        else
+
+        showDialogue(dialogue, index + 1, onComplete, showChoice) end
+        end)
+    end
 end
 -- Nayttaa sopimuksen
 local function showContract()
@@ -441,25 +465,16 @@ local function showContract()
     contract.x = display.contentCenterX
     contract.y = display.contentCenterY
 
-    -- Luo napin
-    local signButton = display.newRect(
-        display.contentCenterX,
-        display.contentCenterY + 200,
-        180,
-        60
-    )
-
-    signButton:setFillColor(0, 0, 0, 1)
-
-    -- Listener
-    signButton:addEventListener("tap", function()
+   showDialogue(
+        {acts.intro.dialogue[3]},
+        1,
+        function()
 
         -- Soittaa aaniefektin napin painalluksesta
         audio.play(clickSound)
 
         -- Poista nappi ja alkuperainen kuva
         contract:removeSelf()
-        signButton:removeSelf()
 
         -- Nayttaa allekirjoitetun sopimuksen
         local signedContract = display.newImageRect(
@@ -559,15 +574,26 @@ end
 
 local function showMainMenuButton()
      local button = display.newRect(
-        display.contentCenterX,
-        display.contentCenterY + 200,
+        display.contentCenterX + 400,
+        display.contentCenterY + 205,
         180,
         60
     )
 
-    button:setFillColor(0, 0, 0, 1)
+    button:setFillColor(1, 1, 1, 1)
+
+    local buttonText = display.newText(
+    "MAIN MENU",
+    button.x,
+    button.y,
+    native.systemFontBold,
+    22
+    )
+    buttonText:setFillColor(0, 0, 0, 1)
+
     button:addEventListener("tap", function()
         button:removeSelf()
+        buttonText:removeSelf()
 
         score = 0
         ateFlower = false
@@ -611,8 +637,20 @@ function showStartScreen()
         60
     )
 
+    startButton:setFillColor(1, 1, 1, 1)
+
+    local startText = display.newText(
+        "START",
+        startButton.x,
+        startButton.y,
+        native.systemFontBold,
+        26
+    )
+    startText:setFillColor(0, 0, 0, 1)
+
     startButton:addEventListener("tap", function()
         startButton:removeSelf()
+        startText:removeSelf()
 
         -- Pysayta aloitusruudun musiikki
         if menuMusicChannel then
@@ -625,10 +663,28 @@ function showStartScreen()
 end
 
 function startIntro()
-	clearScreen()
-	playFrames(acts.intro.frames, 1, function() 
-		showLetter()
-	end)
+	 -- Kaytavakuva
+    showImage(acts.intro.frames[1].image)
+
+    showDialogue(
+        {acts.intro.dialogue[1]},
+        1,
+        function()
+
+            -- Kirjeen putoamiskuva
+            showImage(acts.intro.frames[2].image)
+            audio.play(clickSound2)
+
+            showDialogue(
+                {acts.intro.dialogue[2]},
+                1,
+                function()
+                    showLetter()
+                end
+            )
+
+        end
+    )
 end
 
 function startAct1()
@@ -640,24 +696,60 @@ function startAct1()
         loops = -1
     })
 
-    playFrames(acts.act1.frames, 1, function()
-        showDialogue(acts.act1.dialogue, 1, function()
+    -- Ensimmainen kuva ja dialogi
+    showImage(acts.act1.frames[1].image)
 
-            -- Musiikki pysahtyy vasta dialogien jalkeen
-            if backgroundChannel then
-                audio.stop(backgroundChannel)
-                backgroundChannel = nil
-            end
+    showDialogue(acts.act1.dialogue2, 1, function()
 
-            transitionTo(startAct2)
+        -- Loput kuvat normaalisti
+        playFrames(acts.act1.frames, 2, function()
+
+            showDialogue(acts.act1.dialogue, 1, function()
+
+                -- Musiikki pysahtyy vasta dialogien jalkeen
+                if backgroundChannel then
+                    audio.stop(backgroundChannel)
+                    backgroundChannel = nil
+                end
+
+                transitionTo(startAct2)
+
+            end)
         end)
     end)
 end
 
 function startAct2()
+    -- Alun dialogi
     showDialogue(acts.act2.dialogue, 1, function()
-        playFrames(acts.act2.frames, 1, function()
-            showDialogue(acts.act2.dialogue2, 1, nil, acts.act2.choices)
+
+        -- Kuva 1: pimeys
+        showImage(acts.act2.frames[1].image)
+
+        -- Kaynnista kukkakohtauksen musiikki
+        flowerChannel = audio.play(flowerMusic, {
+            channel = 3,
+            loops = -1
+        })
+
+        timer.performWithDelay(3000, function()
+
+            -- Kuva 2: kukan esittely
+            showImage(acts.act2.frames[2].image)
+
+            showDialogue(acts.act2.dialogue2, 1, function()
+
+                -- Kuva 3: kukka
+                showImage(acts.act2.frames[3].image)
+
+                showDialogue(
+                    acts.act2.dialogue3,
+                    1,
+                    nil,
+                    acts.act2.choices
+                )
+
+            end)
         end)
     end)
 end
@@ -710,14 +802,10 @@ function startEnding()
                                 showMainMenuButton()
                             end)
 
-                        end,
-                        nil,
-                        true
+                        end
                     )
 
-                end,
-                nil,
-                true
+                end
             )
 
         end)
@@ -750,7 +838,7 @@ function startEnding()
 
                             -- Kuva 3: peittyy
                             showImage(acts.badEnding.frames[3].image)
-audio.play(clickSound4)
+                                audio.play(clickSound4)
                             showDialogue(
                                 {acts.badEnding.dialogue[3]},
                                 1,
@@ -759,9 +847,10 @@ audio.play(clickSound4)
                                     -- Kuva 4: kasvivaltaa
                                     showImage(acts.badEnding.frames[4].image)
                                     audio.play(clickSound5)
-
-                                    timer.performWithDelay(5000, function()
-
+                                    showDialogue(
+                                        {acts.badEnding.dialogue[4]},
+                                        1,
+                                        function()
                                         -- Viimeinen kuva
                                         showImage(acts.badEnding.frames[5].image)
 
@@ -771,19 +860,13 @@ audio.play(clickSound4)
 
                                     end)
 
-                                end,
-                                nil,
-                                true
+                                end
                             )
 
-                        end,
-                        nil,
-                        true
+                        end
                     )
 
-                end,
-                nil,
-                true
+                end
             )
 
         end)
