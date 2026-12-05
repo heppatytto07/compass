@@ -14,6 +14,7 @@ local showStartCreen, startIntro, startAct1, startAct2, startAct3, startEnding, 
 
 -- Lataa aaniefektit
 local clickSound = audio.loadSound( "../aanet/allekirjoitus.mp3" )
+local clickSound2 = audio.loadSound( "../aanet/kirje.mp3" )
 
 -- Taulukko kaikille tarinan kohtauksille
 --Vaihtakaa nimesta kuvat/ jalkeen tuleva osuus oikean kuvan nimeksi!
@@ -191,7 +192,10 @@ local function playFrames(frames, index, onComplete)
 
     -- Naytetaan nykyinen kuva
     showImage(frames[index].image)
-
+-- Soittaa kirjeen putoamisäänen
+if frames[index].image == "../kuvat/kirjeputoaa.png" then
+    audio.play(clickSound2)
+end
     -- Ajastetaan seuraavan kuvan nayttaminen
     frameTimer = timer.performWithDelay(
         frames[index].changeTime,
