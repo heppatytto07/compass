@@ -238,7 +238,7 @@ if frames[index].image == "../kuvat/uhraus.png" then
     audio.play(clickSound4)
 end
 -- Soittaa kasvien äänen
-if frames[index].image == "../kuvat/kasvivaltaa.png" then
+if frames[index].image == "../kuvat/peittyy.png" then
     audio.play(clickSound4)     
 end
 
