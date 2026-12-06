@@ -13,30 +13,30 @@ local frameTimer
 local showStartScreen, startIntro, startAct1, startAct2, startAct3, startEnding, chooseCultist
 
 -- Lataa aaniefektit
-local clickSound = audio.loadSound( "../aanet/allekirjoitus.mp3" )
-local clickSound2 = audio.loadSound( "../aanet/kirje.mp3" )
-local clickSound3 = audio.loadSound( "../aanet/ovenavaus.mp3" )
-local clickSound4 = audio.loadSound( "../aanet/kasvit.mp3" )
-local clickSound5 = audio.loadSound( "../aanet/huuto.mp3" )
+local clickSound = audio.loadSound( "aanet/allekirjoitus.mp3" )
+local clickSound2 = audio.loadSound( "aanet/kirje.mp3" )
+local clickSound3 = audio.loadSound( "aanet/ovenavaus.mp3" )
+local clickSound4 = audio.loadSound( "aanet/kasvit.mp3" )
+local clickSound5 = audio.loadSound( "aanet/huuto.mp3" )
 
 -- Lataa aloitusruudun taustamusiikki
-local menuMusic = audio.loadStream("../aanet/aloitusruutu.mp3")
+local menuMusic = audio.loadStream("aanet/aloitusruutu.mp3")
 local menuMusicChannel
 
 -- Musiikki kohtauksesta työpaikka kohtaukseen Sara
-local backgroundMusic = audio.loadStream("../aanet/voiharminpaikka.mp3")
+local backgroundMusic = audio.loadStream("aanet/voiharminpaikka.mp3")
 local backgroundChannel
 
 -- Musiikki kukkakohtaukseen
-local flowerMusic = audio.loadStream("../aanet/toisa.mp3")
+local flowerMusic = audio.loadStream("aanet/toisa.mp3")
 local flowerChannel
 
 -- Musiikki hyvään loppuun
-local goodEndingMusic = audio.loadStream("../aanet/askensio.mp3")
+local goodEndingMusic = audio.loadStream("aanet/askensio.mp3")
 local goodEndingChannel
 
 --Musiikki pahaan loppuun
-local badEndingMusic = audio.loadStream("../aanet/pahaloppu.mp3")
+local badEndingMusic = audio.loadStream("aanet/pahaloppu.mp3")
 local badEndingChannel
 
 -- Musta tausta, joka nakyy jos kuvaa ei ole
@@ -55,13 +55,13 @@ blackBackground:toBack()
 local acts = {
 
     startScreen = {
-        image = "../kuvat/aloitusruutu.png"
+        image = "kuvat/aloitusruutu.png"
     },
 
     intro = {
         frames = {
-            {image = "../kuvat/kaytava.png", changeTime = 5000},
-            {image = "../kuvat/kirjeputoaa.png", changeTime = 1000}
+            {image = "kuvat/kaytava.png", changeTime = 5000},
+            {image = "kuvat/kirjeputoaa.png", changeTime = 1000}
         },
 
         dialogue = {
@@ -73,10 +73,10 @@ local acts = {
 
     act1 = {
         frames = {
-            {image = "../kuvat/tyopaikka.png", changeTime = 5000},
-            {image = "../kuvat/ovi1.png", changeTime = 5000},
-            {image = "../kuvat/npcavaa.png", changeTime = 5000},
-            {image = "../kuvat/npctervehtii.png", changeTime = 5000}
+            {image = "kuvat/tyopaikka.png", changeTime = 5000},
+            {image = "kuvat/ovi1.png", changeTime = 5000},
+            {image = "kuvat/npcavaa.png", changeTime = 5000},
+            {image = "kuvat/npctervehtii.png", changeTime = 5000}
         },
 
         dialogue2 = {
@@ -84,35 +84,35 @@ local acts = {
         },
 
         dialogue = {
-            {character = "???", image = "../kuvat/hahmo.png", text = "I see you've made it here!"},
-            {character = "???", image = "../kuvat/hahmo.png", text = "Oh sorry, where are my manners!"},
-            {character = "Sarah", image = "../kuvat/hahmo.png", text = "I'm Sarah! Come on in!"}
+            {character = "???", image = "kuvat/hahmo.png", text = "I see you've made it here!"},
+            {character = "???", image = "kuvat/hahmo.png", text = "Oh sorry, where are my manners!"},
+            {character = "Sarah", image = "kuvat/hahmo.png", text = "I'm Sarah! Come on in!"}
         }
     },
 
     act2 = {
         dialogue = {
             {character = "Player", text = "Where exactly will my workspace be?"},
-            {character = "Sarah", image = "../kuvat/hahmo.png", text = "Where's your workspace? I doubt you'll be needing that hahah!"},
-            {character = "Sarah", image = "../kuvat/hahmo.png", text = "Oh don't look so concerned, everything's going to go just fine!"}
+            {character = "Sarah", image = "kuvat/hahmo.png", text = "Where's your workspace? I doubt you'll be needing that hahah!"},
+            {character = "Sarah", image = "kuvat/hahmo.png", text = "Oh don't look so concerned, everything's going to go just fine!"}
         },
 
         frames = {
-            {image = "../kuvat/pimeys.png", changeTime = 3000},
-            {image = "../kuvat/kukanesittely.png", changeTime = 5000},
-            {image = "../kuvat/kukka.png", changeTime = 3000}
+            {image = "kuvat/pimeys.png", changeTime = 3000},
+            {image = "kuvat/kukanesittely.png", changeTime = 5000},
+            {image = "kuvat/kukka.png", changeTime = 3000}
         },
 
         dialogue2 = {
-            {character = "Sarah", image = "../kuvat/hahmo.png", text = "Behold."},
+            {character = "Sarah", image = "kuvat/hahmo.png", text = "Behold."},
             {character = "Player", text = "Wha-at? Woah that is so beautiful"},
             {character = "Player", text = "But I don't understand.. What about the job?"},
             {character = "Sarah", image = "../kuvat/hahmo.png", text = "I can see that you are perplexed. We offer you a gift much greater than employment. We offer you ENLIGHTENMENT."}
         },
 
         dialogue3 = {
-            {character = "Sarah", image = "../kuvat/hahmo.png", text = "If you want to see like I see, you must consume the gift of enlightenment."},
-            {character = "Sarah", image = "../kuvat/hahmo.png", text = "Eat flower?"}
+            {character = "Sarah", image = "kuvat/hahmo.png", text = "If you want to see like I see, you must consume the gift of enlightenment."},
+            {character = "Sarah", image = "kuvat/hahmo.png", text = "Eat flower?"}
         },
 
         choices = {"Yes", "No"}
@@ -120,21 +120,21 @@ local acts = {
 
     act3 = {
         dialogue = {
-            {character = "Sarah", image = "../kuvat/hahmo.png", text = "I see you have made your stance clear. You must now proceed and show us what you see."},
-            {character = "Sarah", image = "../kuvat/hahmo.png", text = "Show me the most enlightened"}
+            {character = "Sarah", image = "kuvat/hahmo.png", text = "I see you have made your stance clear. You must now proceed and show us what you see."},
+            {character = "Sarah", image = "kuvat/hahmo.png", text = "Show me the most enlightened"}
         },
 
         cultists = {
-            normal = "../kuvat/cultist.png",
-            highlighted = "../kuvat/cultistHighlighted.png"
+            normal = "kuvat/cultist.png",
+            highlighted = "kuvat/cultistHighlighted.png"
         }
     },
 
      goodEnding = {
         frames = {
-            {image = "../kuvat/juhlinta.png", changeTime = 5000},
-            {image = "../kuvat/valaistuminen.png", changeTime = 5000},
-            {image = "../kuvat/loppu.png", changeTime = 1000}
+            {image = "kuvat/juhlinta.png", changeTime = 5000},
+            {image = "kuvat/valaistuminen.png", changeTime = 5000},
+            {image = "kuvat/loppu.png", changeTime = 1000}
         },
 
         dialogue = {
@@ -151,11 +151,11 @@ local acts = {
 
     badEnding = {
         frames = {
-            {image = "../kuvat/suru.png", changeTime = 5000},
-            {image = "../kuvat/uhraus.png", changeTime = 5000},
-            {image = "../kuvat/peittyy.png", changeTime = 5000},
-            {image = "../kuvat/kasvivaltaa.png", changeTime = 5000},
-            {image = "../kuvat/pahaloppu1.png", changeTime = 1000}
+            {image = "kuvat/suru.png", changeTime = 5000},
+            {image = "kuvat/uhraus.png", changeTime = 5000},
+            {image = "kuvat/peittyy.png", changeTime = 5000},
+            {image = "kuvat/kasvivaltaa.png", changeTime = 5000},
+            {image = "kuvat/pahaloppu1.png", changeTime = 1000}
         },
 
         dialogue = {
@@ -271,7 +271,7 @@ local function playFrames(frames, index, onComplete)
     -- Naytetaan nykyinen kuva
     showImage(frames[index].image)
     -- Kaynnista kukkakohtauksen musiikki pimeys-kuvassa
-    if frames[index].image == "../kuvat/pimeys.png" then
+    if frames[index].image == "kuvat/pimeys.png" then
         flowerChannel = audio.play(flowerMusic, {
             channel = 3,
             loops = -1
@@ -283,20 +283,20 @@ local function playFrames(frames, index, onComplete)
     end
 
     -- Soittaa oven avaamisen äänen
-    if frames[index].image == "../kuvat/npcavaa.png" then
+    if frames[index].image == "kuvat/npcavaa.png" then
         audio.play(clickSound3)
     end
     -- Soittaa kasvien äänen
-    if frames[index].image == "../kuvat/uhraus.png" then
+    if frames[index].image == "kuvat/uhraus.png" then
         audio.play(clickSound4)
     end
     -- Soittaa kasvien äänen
-    if frames[index].image == "../kuvat/peittyy.png" then
+    if frames[index].image == "kuvat/peittyy.png" then
         audio.play(clickSound4)     
     end
 
     -- Soittaa huudon äänen
-    if frames[index].image == "../kuvat/kasvivaltaa.png" then       
+    if frames[index].image == "kuvat/kasvivaltaa.png" then       
         audio.play(clickSound5)     
     end
     -- Ajastetaan seuraavan kuvan nayttaminen
@@ -465,7 +465,7 @@ end
 local function showContract()
 
     local contract = display.newImageRect(
-        "../kuvat/kirje1.png",
+        "kuvat/kirje1.png",
         500,
         600
     )
@@ -486,7 +486,7 @@ local function showContract()
 
         -- Nayttaa allekirjoitetun sopimuksen
         local signedContract = display.newImageRect(
-            "../kuvat/kirje2.png",
+            "kuvat/kirje2.png",
             500,
             600
         )
