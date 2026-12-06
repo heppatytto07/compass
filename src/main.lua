@@ -277,7 +277,7 @@ local function playFrames(frames, index, onComplete)
             loops = -1
         })
     end
-    -- Soittaa kirjeen putoamisäänen
+    -- Soittaa kirjeen putoamisaanen
     if frames[index].image == "kuvat/kirjeputoaa.png" then
         audio.play(clickSound2)
     end
